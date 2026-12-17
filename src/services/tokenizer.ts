@@ -1,6 +1,7 @@
 'use strict';
 
-import * as vscodeTextmate from 'vscode-textmate';
+import type * as vscodeTextmate from 'vscode-textmate';
+import type * as vscodeTextmateWasm from 'vscode-textmate/wasm';
 
 import { ServiceBase } from '../util/service';
 
@@ -20,7 +21,8 @@ export interface TextmateTokenizeLineResult extends Omit<vscodeTextmate.ITokeniz
 
 export class TokenizerService extends ServiceBase<TextmateToken[]> {
 	constructor(
-		private _grammar: vscodeTextmate.IGrammar
+		private _textmateWasm: vscodeTextmateWasm.ITextMateWasm,
+		private _grammar: vscodeTextmateWasm.Grammar
 	) {
 		super();
 	}
@@ -28,7 +30,7 @@ export class TokenizerService extends ServiceBase<TextmateToken[]> {
 	public async parse(document: vscode.TextDocument): Promise<TextmateToken[]> {
 		const tokens: TextmateToken[] = [];
 
-		let prevState = vscodeTextmate.INITIAL;
+		let prevState = this._textmateWasm.INITIAL;
 		let indentChar = '';
 
 		for (let lineNumber = 0; lineNumber < document.lineCount; lineNumber++) {

@@ -4,7 +4,7 @@
 import { deepEqual } from './assert';
 import { isWebRuntime } from './runtime';
 import { loadJsonFile, writeJsonFile } from './common';
-import { getComponentSampleDataUri } from './files';
+import { getComponentSampleDataUri, getOriginalDataUri } from './files';
 import { jsonify } from './jsonify';
 
 import type { PartialDeep, JsonObject } from 'type-fest';
@@ -20,6 +20,7 @@ type PartialJsonObject = PartialDeep<JsonObject>;
 export async function runSamplePass(component: string, basename: string, output: Array<Record<number | string | symbol, any> | number | string>) {
 	const data = getComponentSampleDataUri(component, basename);
 	const filepath = `./test/data/${component}/${basename}.json`;
+	const origin = getOriginalDataUri(component, basename);
 	let expectedJson: PartialJsonObject | void = void 0;
 
 	// We used to check if file exists using `vscode.FileSystem.stat`.
@@ -43,6 +44,7 @@ export async function runSamplePass(component: string, basename: string, output:
 	// In Node runtime, dump output to data component subdirectory.
 	if (!isWebRuntime && error) {
 		await writeJsonFile(data, outputJson);
+		await writeJsonFile(origin, outputJson);
 	}
 
 	// In web runtime, dump output to terminal console (web runtime).

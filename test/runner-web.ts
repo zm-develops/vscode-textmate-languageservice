@@ -18,7 +18,7 @@ export async function run(): Promise<void> {
 
 	if (languageId !== 'mediawiki') {
 		await vscode.commands.executeCommand('workbench.action.files.newUntitledFile');
-		await vscode.languages.setTextDocumentLanguage(vscode.window.activeTextEditor.document, languageId);
+		await vscode.languages.setTextDocumentLanguage(vscode.window.activeTextEditor!.document, languageId);
 		await vscode.commands.executeCommand('workbench.action.closeActiveEditor');
 	}
 
