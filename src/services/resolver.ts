@@ -39,11 +39,11 @@ export class ResolverService implements vscodeTextmateWasm.WasmRegistryOptions {
 			}
 
 			try {
-				const uri = vscode.Uri.joinPath(extension.extensionUri, grammar.path);
+				const uri = vscode.Uri.joinPath(extension!.extensionUri, grammar.path);
 				const text = await readFileText(uri);
 				return this.textmateWasm.parseRawGrammar(text, uri.path);
 			} catch (e) {
-				const filepath = extension.extensionUri?.fsPath.replace(/\\/g, '/') || '';
+				const filepath = extension!.extensionUri?.fsPath.replace(/\\/g, '/') || '';
 				throw new Error('Could not load grammar "' + grammar.path + '" from extension path "' + filepath + '"');
 			}
 		}

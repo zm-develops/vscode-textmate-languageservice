@@ -8,6 +8,7 @@ import { loadJsonFile, readFileText } from './util/loader';
 import { TextmateScopeSelector, TextmateScopeSelectorMap } from './util/selectors';
 import { getTextmateWasm } from './util/textmate';
 import { ConfigData } from './config';
+import { generators } from './services/generators';
 import { ResolverService } from './services/resolver';
 import { TokenizerService } from './services/tokenizer';
 import { OutlineService } from './services/outline';
@@ -84,6 +85,7 @@ export default class TextmateLanguageService {
 		void this.setupTextmateWasm();
 		void this.setupGrammar();
 		void this.setupConfig();
+		generators.set(languageId, this);
 	}
 
 	public async initTokenService(): Promise<TokenizerService> {
