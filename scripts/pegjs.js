@@ -10,10 +10,10 @@ const filePath = './src/scopes/parser.ts';
 let parserText = fs.readFileSync('./src/scopes/parser.pegjs', 'utf8');
 
 const pegconfig = {
-	'plugins': [require('ts-pegjs')],
-	output: 'source',
 	cache: false,
     format: 'commonjs',
+	output: 'source',
+	plugins: [require('ts-pegjs')],
 };
 
 const pegconfigJson = require('../src/scopes/pegconfig.json');
