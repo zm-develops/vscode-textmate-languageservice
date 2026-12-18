@@ -30,3 +30,11 @@ export function getSampleFileUri(basename: string): vscode.Uri {
 export function getComponentSampleDataUri(component: string, sample: string): vscode.Uri {
 	return vscode.Uri.joinPath(getTestModeExtension().extensionUri, `./data/${component}/${sample}.json`);
 }
+
+/**
+ * @param {string} component Name of callee test object component - `src\*.js`.
+ * @param {string} sample Basename of target sample file - `data\*\*\*.json`.
+ * */
+export function getOriginalDataUri(component: string, sample: string): vscode.Uri {
+	return vscode.Uri.joinPath(getTestModeExtension().extensionUri, `../../data/${component}/${sample}.json`);
+}

@@ -5677,10 +5677,9 @@
     "endIndex": 1,
     "scopes": [
       "source.vue",
-      "source.css",
-      "meta.selector.css"
+      "source.css"
     ],
-    "type": "meta.selector.css",
+    "type": "source.css",
     "text": "\t",
     "line": 60,
     "level": 1

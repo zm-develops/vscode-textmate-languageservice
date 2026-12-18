@@ -5,9 +5,10 @@
 'use strict';
 
 import * as vscode from 'vscode';
-import * as vscodeTextmate from 'vscode-textmate';
+import type * as vscodeTextmateWasm from 'vscode-textmate/wasm';
+import type * as vscodeTextmate from 'vscode-textmate';
 import { readFileText, loadMessageBundle } from '../util/loader';
-import { ContributorData, isGrammarLanguageDefinition, plaintextGrammarDefinition } from '../util/contributes';
+import { ContributorData, isGrammarLanguageDefinition } from '../util/contributes';
 import type { GrammarDefinition, GrammarLanguageDefinition, LanguageDefinition } from '../util/contributes';
 
 const localize = loadMessageBundle();
@@ -18,20 +19,20 @@ const plainTextGrammar = {
 	scopeName: 'text'
 };
 
-export class ResolverService implements vscodeTextmate.RegistryOptions {
+export class ResolverService implements vscodeTextmateWasm.WasmRegistryOptions {
 	private _contributes: ContributorData;
-	constructor(public onigLib: Promise<vscodeTextmate.IOnigLib>, context?: vscode.ExtensionContext) {
+	constructor(public textmateWasm: vscodeTextmateWasm.ITextMateWasm, context?: vscode.ExtensionContext) {
 		this._contributes = new ContributorData(context);
 	}
 
 	public async loadGrammar(scopeName: string): Promise<vscodeTextmate.IRawGrammar | null> {
 		if (scopeName === 'text') {
 			const text = JSON.stringify(plainTextGrammar);
-			return vscodeTextmate.parseRawGrammar(text, 'text.tmLanguage.json');
+			return this.textmateWasm.parseRawGrammar(text, 'text.tmLanguage.json');
 		}
 
 		const mapping = this._contributes.sources;
-		const extension = mapping.grammars[scopeName];
+		const extension = mapping.grammars[scopeName]!;
 		for (const grammar of this._contributes.grammars.reverse()) {
 			if (grammar.scopeName !== scopeName) {
 				continue;
@@ -40,7 +41,7 @@ export class ResolverService implements vscodeTextmate.RegistryOptions {
 			try {
 				const uri = vscode.Uri.joinPath(extension!.extensionUri, grammar.path);
 				const text = await readFileText(uri);
-				return vscodeTextmate.parseRawGrammar(text, uri.path);
+				return this.textmateWasm.parseRawGrammar(text, uri.path);
 			} catch (e) {
 				const filepath = extension!.extensionUri?.fsPath.replace(/\\/g, '/') || '';
 				throw new Error('Could not load grammar "' + grammar.path + '" from extension path "' + filepath + '"');

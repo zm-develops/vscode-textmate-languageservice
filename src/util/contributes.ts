@@ -1,8 +1,8 @@
 'use strict';
 
 import * as vscode from 'vscode';
-import * as vscodeTextmate from 'vscode-textmate';
 
+import type * as vscodeTextmate from 'vscode-textmate';
 import type { PartialDeep, JsonObject, PackageJson } from 'type-fest';
 import { loadJsonFile, loadMessageBundle } from './loader';
 
@@ -372,7 +372,7 @@ export class ContributorData {
 		const grammarData = this.getGrammarDefinitionFromLanguageId(languageId);
 		const tokenTypeDefinition = grammarData.tokenTypes;
 
-		const tokenTypeMap = {};
+		const tokenTypeMap: vscodeTextmate.ITokenTypeMap = {};
 
 		if (!tokenTypeDefinition) {
 			return tokenTypeMap;
@@ -382,20 +382,20 @@ export class ContributorData {
 			if (Object.prototype.hasOwnProperty.call(tokenTypeDefinition, scopeName)) {
 				switch (tokenTypeDefinition[scopeName]) {
 					case 'other':
-						// @ts-expect-error coerce to StandardTokenType
-						tokenTypeMap[scopeName] = vscode.StandardTokenType.Other;
+						tokenTypeMap[scopeName] = 0;
+						break;
 					case 'comment':
-						// @ts-expect-error coerce to StandardTokenType
-						tokenTypeMap[scopeName] = vscode.StandardTokenType.Comment;
+						tokenTypeMap[scopeName] = 1;
+						break;
 					case 'string':
-						// @ts-expect-error coerce to StandardTokenType
-						tokenTypeMap[scopeName] = vscode.StandardTokenType.String;
+						tokenTypeMap[scopeName] = 2;
+						break;
 					case 'regex':
-						// @ts-expect-error coerce to StandardTokenType
-						tokenTypeMap[scopeName] = vscode.StandardTokenType.RegEx;
+						tokenTypeMap[scopeName] = 3;
+						break;
 					case 'regexp':
-						// @ts-expect-error coerce to StandardTokenType
-						tokenTypeMap[scopeName] = vscodeTextmate.StandardTokenType.RegEx;
+						tokenTypeMap[scopeName] = 3;
+						break;
 				}
 			}
 		}
