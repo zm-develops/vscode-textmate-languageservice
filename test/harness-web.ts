@@ -11,6 +11,7 @@ async function main() {
 		const extensionTestsPath = path.resolve(__dirname, './runner-web.js');
 		const extensionPaths = [];
 		const browserType: BrowserType = 'chromium';
+		const esm = true;
 		const port = 8080;
 		const headless = true;
 		const devTools = false;
@@ -18,6 +19,7 @@ async function main() {
 		await runTestsInBrowser({
 			browserType,
 			devTools,
+			esm,
 			extensionDevelopmentPath,
 			extensionPaths,
 			extensionTestsPath,
