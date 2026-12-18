@@ -18,7 +18,7 @@ const typescriptService = new TextmateLanguageService('typescript');
 // $ExpectType TokenizerService
 const textmateTokenService = await typescriptService.initTokenService();
 
-const textDocument = vscode.window.activeTextEditor.document;
+const textDocument = vscode.window.activeTextEditor!.document;
 
 // $ExpectType TextmateToken[]
 const tokens = await textmateTokenService.fetch(textDocument);
