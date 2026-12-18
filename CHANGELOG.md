@@ -1,5 +1,15 @@
 # Changelog
 
+## 5.1.0
+
+<a href="https://code.visualstudio.com/updates/v1_100" target="_blank"><img src="https://github.com/zm-develops/vscode-textmate-languageservice/raw/824a736/assets/compatibility-badge.svg" /></a> <a href="https://github.com/zm-develops/vscode-textmate-languageservice/tree/v5.1.0/"><img src="https://img.shields.io/static/v1.svg?style=flat-square&label=Release%20Date&message=2026-12-18&logo=googlecalendar&logoColor=cacde2&labelColor=333333&color=2196f3" /></a> <a href="https://github.com/zm-develops/vscode-textmate-languageservice/issues/5"><img src="https://img.shields.io/static/v1.svg?style=flat-square&label=Milestone&message=v5.1.0&logo=github&logoColor=cacde2&labelColor=333333&color=2196f3" /></a>
+
+- Adopt `vscode-textmate/wasm` Rust implementation.
+- Update main class to handle WASM setup logic behind the scenes.
+- Uninstall `vscode-oniguruma` and remove `getOniguruma` method.
+- Add `getTextmateWasm` utility to expose WASM library.
+- Test suite writes directly to snapshot data instead of copy command.
+
 ## 5.0.0
 
 <a href="https://code.visualstudio.com/updates/v1_100" target="_blank"><img src="https://github.com/vsce-toolroom/vscode-textmate-languageservice/raw/824a736/assets/compatibility-badge.svg" /></a> <a href="https://github.com/vsce-toolroom/vscode-textmate-languageservice/tree/v5.0.0/"><img src="https://img.shields.io/static/v1.svg?style=flat-square&label=Release%20Date&message=2025-12-20&logo=googlecalendar&logoColor=cacde2&labelColor=333333&color=2196f3" /></a> <a href="https://github.com/vsce-toolroom/vscode-textmate-languageservice/issues/71"><img src="https://img.shields.io/static/v1.svg?style=flat-square&label=Milestone&message=v5.0.0&logo=github&logoColor=cacde2&labelColor=333333&color=2196f3" /></a>
