@@ -17,10 +17,10 @@ jobs:
       with:
         fetch-depth: 0
         submodules: recursive
-    - name: Use Node 20
+    - name: Use Node 24
       uses: actions/setup-node@v1
       with:
-        node-version: '20'
+        node-version: '24'
     - name: Install dependencies
       run: npm install
     - name: Run tests

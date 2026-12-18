@@ -1,13 +1,13 @@
 'use strict';
 
 import * as vscode from 'vscode';
-import * as vscodeTextmate from 'vscode-textmate';
+import type * as vscodeTextmateWasm from 'vscode-textmate/wasm';
 
 import { isGrammarLanguageDefinition, isGrammarInjectionContribution, ContributorData } from './util/contributes';
 import { loadJsonFile, readFileText } from './util/loader';
-import { getOniguruma } from './util/oniguruma';
-import { ConfigData } from './config';
 import { TextmateScopeSelector, TextmateScopeSelectorMap } from './util/selectors';
+import { getTextmateWasm } from './util/textmate';
+import { ConfigData } from './config';
 import { generators } from './services/generators';
 import { ResolverService } from './services/resolver';
 import { TokenizerService } from './services/tokenizer';
@@ -29,8 +29,9 @@ import { ConfigSymbolService } from './services/symbol';
 const _private = Symbol('private');
 
 interface Private {
+	textmateWasmPromise?: Promise<vscodeTextmateWasm.ITextMateWasm>;
 	configPromise?: Promise<ConfigData>;
-	grammarPromise?: Promise<vscodeTextmate.IGrammar>;
+	grammarPromise?: Promise<vscodeTextmateWasm.Grammar>;
 
 	tokenService?: TokenizerService;
 	indentationService?: IndentationService;
@@ -43,13 +44,15 @@ interface Private {
 	definitionProvider?: TextmateDefinitionProvider;
 }
 
+void getTextmateWasm();
+
 export default class TextmateLanguageService {
 	public static utils = {
 		ContributorData,
 		ResolverService,
 		TextmateScopeSelector,
 		TextmateScopeSelectorMap,
-		getOniguruma,
+		getTextmateWasm,
 		isGrammarInjectionContribution,
 		isGrammarLanguageDefinition,
 		loadJsonFile,
@@ -66,7 +69,8 @@ export default class TextmateLanguageService {
 		getTokenInformationAtPosition
 	};
 
-	public resolver: ResolverService;
+	public textmateWasm!: vscodeTextmateWasm.ITextMateWasm;
+	public resolver!: ResolverService;
 
 	// In order to support default class export cleanly, we use Symbol private keyword.
 	// Refs: microsoft/TypeScript#30355
@@ -78,45 +82,9 @@ export default class TextmateLanguageService {
 	 */
 	constructor(public readonly languageId: string, public readonly context?: vscode.ExtensionContext) {
 		this[_private] = {};
-
-		const onigLibPromise = getOniguruma();
-		const resolver = this.resolver = new ResolverService(onigLibPromise, context);
-
-		const extension = context?.extension || resolver.getExtensionFromLanguageId(languageId);
-		const manifest = extension?.packageJSON as ExtensionManifest | undefined;
-
-		if (languageId !== 'plaintext' && !manifest) {
-			throw new Error('could not find extension contributing language ID "' + languageId + '"');
-		}
-
-		const registry = new vscodeTextmate.Registry(resolver);
-
-		const grammarData = resolver.getGrammarDefinitionFromLanguageId(languageId);
-		this[_private].grammarPromise = registry.loadGrammarWithConfiguration(
-			grammarData.scopeName,
-			resolver.getEncodedLanguageId(languageId),
-			{
-				balancedBracketSelectors: grammarData.balancedBracketSelectors,
-				embeddedLanguages: resolver.getEmbeddedLanguagesFromLanguageId(languageId),
-				tokenTypes: resolver.getTokenTypesFromLanguageId(languageId),
-				unbalancedBracketSelectors: grammarData.unbalancedBracketSelectors,
-			}
-		);
-
-		const languageData = resolver.getLanguageDefinitionFromId(languageId);
-
-		if (languageId !== 'plaintext') {
-			const paths = manifest['textmate-languageservices'] || {};
-			const filepath = paths[languageId] || './textmate-configuration.json';
-
-			const uri = vscode.Uri.joinPath(extension.extensionUri, filepath);
-			this[_private].configPromise = loadJsonFile<ConfigJson>(uri, '{}')
-				.then(json => new ConfigData(json, languageData))
-				.catch(() => new ConfigData({}, languageData));
-		} else {
-			this[_private].configPromise = Promise.resolve(new ConfigData({}, languageData));
-		}
-
+		void this.setupTextmateWasm();
+		void this.setupGrammar();
+		void this.setupConfig();
 		generators.set(languageId, this);
 	}
 
@@ -124,9 +92,16 @@ export default class TextmateLanguageService {
 		if (this[_private].tokenService) {
 			return this[_private].tokenService;
 		}
+		if (!this[_private].textmateWasmPromise) {
+			await this.setupTextmateWasm();
+		}
+		if (!this[_private].grammarPromise) {
+			await this.setupGrammar();
+		}
 
-		const grammar = await this[_private].grammarPromise;
-		this[_private].tokenService = new TokenizerService(grammar);
+		const textmateWasm = await this[_private].textmateWasmPromise!;
+		const grammar = await this[_private].grammarPromise!;
+		this[_private].tokenService = new TokenizerService(textmateWasm, grammar);
 
 		return this[_private].tokenService;
 	}
@@ -136,7 +111,7 @@ export default class TextmateLanguageService {
 		if (this[_private].indentationService) {
 			return this[_private].indentationService;
 		}
-		const config = await this[_private].configPromise;
+		const config = await this[_private].configPromise!;
 		const tokenizer = await this.initTokenService();
 		this[_private].indentationService = new IndentationService(config, tokenizer);
 
@@ -148,7 +123,7 @@ export default class TextmateLanguageService {
 			return this[_private].outlineService;
 		}
 
-		const config = await this[_private].configPromise;
+		const config = await this[_private].configPromise!;
 		const tokenService = await this.initTokenService();
 		const symbolService = new ConfigSymbolService(config, tokenService);
 		const indentationService = await this.initIndentationService();
@@ -163,7 +138,7 @@ export default class TextmateLanguageService {
 		}
 
 		const id = this.languageId;
-		const config = await this[_private].configPromise;
+		const config = await this[_private].configPromise!;
 		this[_private].documentService = new DocumentService(id, config);
 
 		return this[_private].documentService;
@@ -174,7 +149,7 @@ export default class TextmateLanguageService {
 			return this[_private].foldingRangeProvider;
 		}
 
-		const config = await this[_private].configPromise;
+		const config = await this[_private].configPromise!;
 		const tokenService = await this.initTokenService();
 		const indentationService = await this.initIndentationService();
 		const outlineService = await this.initOutlineService();
@@ -219,11 +194,81 @@ export default class TextmateLanguageService {
 			return this[_private].definitionProvider;
 		}
 
-		const config = await this[_private].configPromise;
+		const config = await this[_private].configPromise!;
 		const outlineService = await this.initOutlineService();
 		this[_private].definitionProvider = new TextmateDefinitionProvider(config, outlineService);
 
 		return this[_private].definitionProvider;
+	}
+
+	private async setupTextmateWasm(): Promise<vscodeTextmateWasm.ITextMateWasm> {
+		if (this[_private].textmateWasmPromise) {
+			return this[_private].textmateWasmPromise;
+		}
+
+		this[_private].textmateWasmPromise = getTextmateWasm();
+
+		return this[_private].textmateWasmPromise;
+	}
+
+	private async setupGrammar(): Promise<vscodeTextmateWasm.Grammar> {
+		if (this[_private].grammarPromise) {
+			return this[_private].grammarPromise;
+		}
+
+		const textmateWasm = await this.setupTextmateWasm();
+
+		const resolver = new ResolverService(textmateWasm, this.context);
+
+		const registry = new textmateWasm.Registry(resolver);
+
+		const extension = this.context?.extension || resolver.getExtensionFromLanguageId(this.languageId)!;
+		const manifest = extension?.packageJSON as ExtensionManifest | undefined;
+
+		if (this.languageId !== 'plaintext' && !manifest) {
+			throw new Error('could not find extension contributing language ID "' + this.languageId + '"');
+		}
+
+		const grammarData = resolver.getGrammarDefinitionFromLanguageId(this.languageId);
+		this[_private].grammarPromise = registry.loadGrammarWithConfiguration(
+			grammarData.scopeName,
+			resolver.getEncodedLanguageId(this.languageId)!,
+			{
+				balancedBracketSelectors: grammarData.balancedBracketSelectors,
+				embeddedLanguages: resolver.getEmbeddedLanguagesFromLanguageId(this.languageId),
+				tokenTypes: resolver.getTokenTypesFromLanguageId(this.languageId),
+				unbalancedBracketSelectors: grammarData.unbalancedBracketSelectors,
+			}
+		)! as Promise<vscodeTextmateWasm.Grammar>;
+		return this[_private].grammarPromise;
+	}
+
+	private async setupConfig(): Promise<ConfigData> {
+		if (this[_private].configPromise) {
+			return this[_private].configPromise;
+		}
+
+		const contributes = new ContributorData(this.context);
+
+		const languageData = contributes.getLanguageDefinitionFromId(this.languageId);
+
+		const extension = this.context?.extension || contributes.getExtensionFromLanguageId(this.languageId)!;
+		const manifest = extension?.packageJSON as ExtensionManifest | undefined;
+
+
+		if (this.languageId !== 'plaintext') {
+			const paths = (manifest || {})['textmate-languageservices'] || {};
+			const filepath = paths[this.languageId] || './textmate-configuration.json';
+
+			const uri = vscode.Uri.joinPath(extension.extensionUri, filepath);
+			this[_private].configPromise = loadJsonFile<ConfigJson>(uri, '{}')
+				.then(json => new ConfigData(json, languageData))
+				.catch(() => new ConfigData({}, languageData));
+		} else {
+			this[_private].configPromise = Promise.resolve(new ConfigData({}, languageData));
+		}
+
+		return this[_private].configPromise;
 	}
 }
 
