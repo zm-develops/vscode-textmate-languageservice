@@ -337,15 +337,24 @@ Get the VS Code Extension API entry of the extension that contributed a language
 - **Parameter:** *languageId* - Language identifier, shown in brackets in "Change Language Mode" panel (`string`).
 - **Returns:** Extension API instance that contributed the language - (`vscode.Extension`).
 
-### Use TextMate buffer 
+### Use TextMate buffer
 
-This is the `vscode-textmatee` build written in Rust, compiled to WASM format.
+This is the `vscode-textmate` build written in Rust, compiled to WASM format.
 
 This is not streaming 🙁 but `vscode` libs must bundle WebAssembly deps so as to support web ecosystem.
 
 ```typescript
 import TextmateLanguageService from 'vscode-textmate-languageservice';
 const textmateWasmPromise = TextmateLanguageService.utils.getTextmateWasm();
+```
+
+### Use Oniguruma
+
+This is the vscode-oniguruma build of Oniguruma written in C, compiled to WASM format.
+
+```typescript
+import TextmateLanguageService from 'vscode-textmate-languageservice';
+const onigurumaPromise = TextmateLanguageService.utils.getOniguruma();
 ```
 
 <!-- `vscode-textmate-languageservice` -->
