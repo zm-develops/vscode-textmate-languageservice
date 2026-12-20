@@ -1,5 +1,11 @@
 # Changelog
 
+## 5.2.0
+
+<a href="https://code.visualstudio.com/updates/v1_100" target="_blank"><img src="https://github.com/zm-develops/vscode-textmate-languageservice/raw/824a736/assets/compatibility-badge.svg" /></a> <a href="https://github.com/zm-develops/vscode-textmate-languageservice/tree/v5.2.0/"><img src="https://img.shields.io/static/v1.svg?style=flat-square&label=Release%20Date&message=2026-12-20&logo=googlecalendar&logoColor=cacde2&labelColor=333333&color=2196f3" /></a> <a href="https://github.com/zm-develops/vscode-textmate-languageservice/issues/6"><img src="https://img.shields.io/static/v1.svg?style=flat-square&label=Milestone&message=v5.2.0&logo=github&logoColor=cacde2&labelColor=333333&color=2196f3" /></a>
+
+Reinstall `vscode-oniguruma` and restore `getOniguruma` method.
+
 ## 5.1.0
 
 <a href="https://code.visualstudio.com/updates/v1_100" target="_blank"><img src="https://github.com/zm-develops/vscode-textmate-languageservice/raw/824a736/assets/compatibility-badge.svg" /></a> <a href="https://github.com/zm-develops/vscode-textmate-languageservice/tree/v5.1.0/"><img src="https://img.shields.io/static/v1.svg?style=flat-square&label=Release%20Date&message=2026-12-18&logo=googlecalendar&logoColor=cacde2&labelColor=333333&color=2196f3" /></a> <a href="https://github.com/zm-develops/vscode-textmate-languageservice/issues/5"><img src="https://img.shields.io/static/v1.svg?style=flat-square&label=Milestone&message=v5.1.0&logo=github&logoColor=cacde2&labelColor=333333&color=2196f3" /></a>

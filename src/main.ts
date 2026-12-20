@@ -7,6 +7,7 @@ import { isGrammarLanguageDefinition, isGrammarInjectionContribution, Contributo
 import { loadJsonFile, readFileText } from './util/loader';
 import { TextmateScopeSelector, TextmateScopeSelectorMap } from './util/selectors';
 import { getTextmateWasm } from './util/textmate';
+import { getOniguruma } from './util/oniguruma';
 import { ConfigData } from './config';
 import { generators } from './services/generators';
 import { ResolverService } from './services/resolver';
@@ -52,6 +53,7 @@ export default class TextmateLanguageService {
 		ResolverService,
 		TextmateScopeSelector,
 		TextmateScopeSelectorMap,
+		getOniguruma,
 		getTextmateWasm,
 		isGrammarInjectionContribution,
 		isGrammarLanguageDefinition,
